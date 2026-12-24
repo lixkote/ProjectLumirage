@@ -35,38 +35,6 @@ final class SystemUIHooks {
     private static ViewGroup sClockRoot;
     private static int sLargeId, sSmallId;
 
-    private static final ThreadLocal<Boolean> sInWallpaperColors = new ThreadLocal<>();
-
-    // sysui resets a fresh color back to the wallpaper one, keep it for 30s
-    private static void hookThemeRevert(ClassLoader cl) {
-        Class<?> toc = H.cls("com.android.systemui.theme.ThemeOverlayController", cl);
-        if (toc == null) return;
-        H.hookAll(toc, "handleWallpaperColors", new XC_MethodHook() {
-            @Override protected void beforeHookedMethod(MethodHookParam p) { sInWallpaperColors.set(Boolean.TRUE); }
-            @Override protected void afterHookedMethod(MethodHookParam p) { sInWallpaperColors.remove(); }
-        });
-        H.hookAll(android.provider.Settings.Secure.class, "putStringForUser", new XC_MethodHook() {
-            @Override protected void beforeHookedMethod(MethodHookParam p) {
-                if (!Boolean.TRUE.equals(sInWallpaperColors.get()) || p.args.length < 3) return;
-                if (!"theme_customization_overlay_packages".equals(p.args[1])) return;
-                try {
-                    android.content.ContentResolver cr = (android.content.ContentResolver) p.args[0];
-                    String cur = android.provider.Settings.Secure.getString(cr, "theme_customization_overlay_packages");
-                    if (cur == null) return;
-                    org.json.JSONObject j = new org.json.JSONObject(cur);
-                    long ts = j.optLong("_applied_timestamp", 0);
-                    long age = System.currentTimeMillis() - ts;
-                    if (ts > 0 && age >= 0 && age < 30_000) {
-                        H.log("theme: kept the colour picked " + (age / 1000) + " s ago (SystemUI wanted to reset it to the wallpaper default)");
-                        p.setResult(Boolean.TRUE);
-                    }
-                } catch (Throwable t) {
-                    H.log("theme revert guard", t);
-                }
-            }
-        });
-    }
-
     static void init(XC_LoadPackage.LoadPackageParam lp) {
         sSafeMode = crashGuard(lp);
         loadFrozen(lp);
@@ -74,7 +42,6 @@ final class SystemUIHooks {
         hookFlags(lp.classLoader);
         hookDualShadeResource();
         hookClock(lp.classLoader);
-        try { hookThemeRevert(lp.classLoader); } catch (Throwable t) { H.log("theme revert guard", t); }
         DualShadeHooks.init(lp.classLoader, lp.appInfo != null && lp.appInfo.deviceProtectedDataDir != null ? new java.io.File(lp.appInfo.deviceProtectedDataDir) : null);
 
         H.hookAll(android.app.Instrumentation.class, "callApplicationOnCreate", new XC_MethodHook() {

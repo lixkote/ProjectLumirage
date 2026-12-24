@@ -101,6 +101,30 @@ final class ThemePickerHooks {
             }
         });
 
+        // slider color comes without any packages, so only "preset" got saved w/o the color itself
+        // and sysui fell back to the wallpaper one
+        final Class<?> option = H.cls("com.android.customization.model.color.ColorOption", cl);
+        H.hookAllConstructors(H.cls("com.android.customization.model.color.ColorOptionImpl$Companion$buildSimplifiedSeedOption$1", cl), new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                try {
+                    String hex = String.format("%06X", 0xFFFFFF & (Integer) p.args[2]);
+                    java.util.Map<String, String> m = new java.util.HashMap<>();
+                    m.put(Const.J_PALETTE, hex);
+                    if ("preset".equals(p.args[1])) m.put(Const.J_ACCENT, hex);
+                    java.lang.reflect.Field f = option.getDeclaredField("mPackagesByCategory");
+                    f.setAccessible(true);
+                    f.set(p.thisObject, java.util.Collections.unmodifiableMap(m));
+                } catch (Throwable t) {
+                    H.log("slider color", t);
+                }
+            }
+        });
+        H.hookAll("com.android.customization.model.color.ColorCustomizationManager", cl, "applyOverlays", new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                H.log("color apply: " + H.call(p.args[0], "getSource") + " " + H.call(p.args[0], "getSerializedPackages"));
+            }
+        });
+
         // keep the system neutrals, monet doesnt know about pure black
         H.hookAll(H.cls("com.google.ux.material.libmonet.dynamiccolor.DynamicColor", cl), "getArgb", new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) {
