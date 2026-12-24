@@ -1,0 +1,9 @@
+build/
+out/
+*.apk
+# keys
+*.pem
+*.pk8
+*.der
+*.jks
+*.keystore

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Project Lumirage</string>
+    <string name="tile_panels">Panels</string>
+    <string name="xposed_description">Hidden and removed LineageOS 23.2/24 options: separate panels (Android 17), any palette colour and style, fonts, icon packs in Trebuchet, a movable lock screen clock, navbar button combinations.</string>
+</resources>

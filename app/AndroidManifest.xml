@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumirage"
+    android:versionCode="63"
+    android:versionName="1.0.1">
+
+    <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="36" />
+
+    <permission
+        android:name="org.lumirage.permission.COMMAND"
+        android:label="Lumirage commands"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="org.lumirage.permission.COMMAND" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:description="@string/xposed_description"
+        android:theme="@style/Lumirage"
+        android:directBootAware="true">
+
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="@string/xposed_description" />
+        <meta-data android:name="xposedminversion" android:value="93" />
+        <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
+
+        <provider
+            android:name=".ConfigProvider"
+            android:authorities="org.lumirage.config"
+            android:exported="true"
+            android:directBootAware="true" />
+
+        <activity android:name=".ui.MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.RouterActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="lumirage" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ui.PanelsActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ui.MiscActivity" android:exported="false" />
+        <activity android:name=".ui.QsStyleActivity" android:exported="true" />
+        <activity android:name=".ui.FontActivity" android:exported="true" />
+        <activity android:name=".ui.IconPackActivity" android:exported="true" />
+        <activity android:name=".ui.ClockActivity" android:exported="true" />
+        <activity
+            android:name=".ui.FontApplyActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Lumirage.Translucent" />
+
+        <service
+            android:name=".PanelsTile"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_panels"
+            android:label="@string/tile_panels"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
+    </application>
+</manifest>

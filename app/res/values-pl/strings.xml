@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_panels">Panele</string>
+    <string name="xposed_description">Ukryte i usunięte opcje LineageOS 23.2/24: rozdzielone panele (Android 17), dowolny kolor palety i style, czcionki, paczki ikon w Trebuchecie, przesuwany zegar, kombinacje przycisków nawigacji.</string>
+</resources>
