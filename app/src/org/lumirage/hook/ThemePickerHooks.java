@@ -136,6 +136,21 @@ final class ThemePickerHooks {
             }
         });
 
+        // same thing for the picker itself when nothing is being previewed
+        H.hookAll("com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel$Color$colorFlow$1", cl, "invokeSuspend", new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                try {
+                    Object scheme = H.get(p.thisObject, "L$0");
+                    Context app = app();
+                    boolean dark = scheme != null && Boolean.TRUE.equals(H.get(p.thisObject, "Z$0")) ? Boolean.TRUE.equals(H.get(scheme, "isDark"))
+                            : app != null && (app.getResources().getConfiguration().uiMode & 0x30) == 0x20;
+                    Integer c = dark ? pureBlack(app, H.get(H.get(p.thisObject, "$dynamicColor"), "name")) : null;
+                    if (c != null && p.getResult() instanceof Integer) p.setResult(c);
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+
         // that snackbar crashes on los, toast instead
         H.hookAll(H.cls("com.android.wallpaper.customization.ui.binder.ThemePickerCustomizationOptionsBinder$bindClockPreview$1$1$4$1", cl),
                 "emit", new XC_MethodHook() {
@@ -184,7 +199,7 @@ final class ThemePickerHooks {
 
         hookApply(cl);
 
-        // widget picker preview is just an empty card
+        // only the qs preview, no jumping between screens
         final Class<?> wps = H.cls("com.android.wallpaper.picker.common.preview.ui.viewmodel.WorkspacePreviewScreen", cl);
         if (wps != null) {
             H.hookAll(wps, "getEntries", new XC_MethodHook() {
@@ -197,7 +212,7 @@ final class ThemePickerHooks {
                         if (!fromCycle || !(p.getResult() instanceof List)) return;
                         List<?> all = (List<?>) p.getResult();
                         List<Object> keep = new ArrayList<>();
-                        for (Object o : all) if (!"WIDGET_PICKER".equals(String.valueOf(o))) keep.add(o);
+                        for (Object o : all) if ("SHADE".equals(String.valueOf(o))) keep.add(o);
                         if (keep.isEmpty() || keep.size() == all.size()) return;
                         Object arr = java.lang.reflect.Array.newInstance(wps, keep.size());
                         for (int i = 0; i < keep.size(); i++) java.lang.reflect.Array.set(arr, i, keep.get(i));
@@ -912,11 +927,42 @@ final class ThemePickerHooks {
         if (!(n instanceof String) || !SURFACES.contains(n) || scheme == null) return null;
         Object dark = H.get(scheme, "isDark");
         if (!(dark instanceof Boolean)) return null;
-        Resources sys = Resources.getSystem();
+        Context app = app();
+        Integer black = (Boolean) dark ? pureBlack(app, n) : null;
+        if (black != null) return black;
+        // getSystem() has no overlays in it
+        Resources sys = app != null ? app.getResources() : Resources.getSystem();
         String name = "surface".equals(n) ? "surface" : (String) n;
         int id = sys.getIdentifier("system_" + name + ((Boolean) dark ? "_dark" : "_light"), "color", "android");
         if (id == 0 && "surface".equals(n)) id = sys.getIdentifier("system_background" + ((Boolean) dark ? "_dark" : "_light"), "color", "android");
         return id != 0 ? sys.getColor(id, null) : null;
+    }
+
+    private static Context app() {
+        return (Context) H.callStatic(H.cls("android.app.ActivityThread", null), "currentApplication");
+    }
+
+    private static long sBlackAt;
+    private static boolean sBlack;
+
+    private static Integer pureBlack(Context c, Object name) {
+        if (c == null || !(name instanceof String)) return null;
+        long now = android.os.SystemClock.uptimeMillis();
+        if (sBlackAt == 0 || now - sBlackAt > 1000) {
+            Object v = H.callStatic(H.cls("lineageos.providers.LineageSettings$Secure", c.getClassLoader()), "getInt",
+                    c.getContentResolver(), "berry_black_theme", 0);
+            boolean on = Integer.valueOf(1).equals(v);
+            if (sBlackAt == 0 || on != sBlack) H.log("picker pure black: " + on);
+            sBlack = on;
+            sBlackAt = now;
+        }
+        if (!sBlack) return null;
+        switch ((String) name) {
+            case "background": case "surface": case "surface_dim": case "surface_container_lowest":
+            case "surface_container_low": case "surface_container": return Color.BLACK;
+            case "surface_bright": return 0xFF171717; // same as cards in settings
+            default: return null;
+        }
     }
 
     private static View fontEntry(LinearLayout container) {

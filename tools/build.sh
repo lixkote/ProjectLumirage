@@ -3,8 +3,8 @@
 # no LUMIRAGE_KEY = signed with a throwaway key
 set -euo pipefail
 
-VERSION_CODE=64
-VERSION_NAME="1.0.2"
+VERSION_CODE=65
+VERSION_NAME="1.0.3"
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}

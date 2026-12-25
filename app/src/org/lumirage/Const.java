@@ -47,7 +47,7 @@ public final class Const {
     public static final String K_DRAWER_PAGED = "drawer_paged";
     public static final String K_PANEL_SOLID = "panel_solid";
     // bump every release, resets the qs crash counter
-    public static final String BUILD = "1.0.2";
+    public static final String BUILD = "1.0.3";
     public static final String K_HDR_CHIPS = "hdr_chips";
     public static final String K_BIG_CLOCK = "hdr_big_clock";
     public static final String[] MISC_KEYS = {K_NAV_CROP, K_RECENTS_CLEAR, K_MEDIA_NOTIF, K_NAV_COMPACT,
